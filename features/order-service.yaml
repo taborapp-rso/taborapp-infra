@@ -1,0 +1,2 @@
+# Feature flags of order-service (re-read every 30 s, no restart needed).
+ordering_enabled: true

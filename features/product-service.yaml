@@ -1,0 +1,2 @@
+# Feature flags of product-service (re-read every 30 s, no restart needed).
+zts_shop_enabled: true

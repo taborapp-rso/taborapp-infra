@@ -1,0 +1,96 @@
+# Production environment: AKS, public HTTPS, Azure Database for PostgreSQL, images from ACR.
+# scripts/azure-deploy.sh passes the values that depend on your Azure resources with --set:
+#   global.publicUrl, global.hostname, global.imageRegistry, global.imageTag,
+#   keycloak.database.url, tls.email
+
+global:
+  publicUrl: https://CHANGE-ME.westeurope.cloudapp.azure.com
+  hostname: CHANGE-ME.westeurope.cloudapp.azure.com
+  imageRegistry: CHANGE-ME.azurecr.io/
+  imageTag: "1.0.0"
+  gateway:
+    sectionName: websecure  # application routes are served only over HTTPS
+
+tls:
+  enabled: true
+  email: CHANGE-ME@example.com
+
+# Resources below were set from the load-test measurements (see taborapp-docs/metrike.md).
+member-service:
+  replicaCount: 1
+  migrations:
+    seedData: true          # demo data for the project defence
+  config:
+    LOG_LEVEL: INFO
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+event-service:
+  replicaCount: 2
+  migrations:
+    seedData: true
+  config:
+    LOG_LEVEL: INFO
+    REVERIFY_INTERVAL_SECONDS: "60"
+  features:
+    registrations_enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 256Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 70
+
+product-service:
+  replicaCount: 2
+  migrations:
+    seedData: true
+  config:
+    LOG_LEVEL: INFO
+  features:
+    zts_shop_enabled: true
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+order-service:
+  replicaCount: 1
+  config:
+    LOG_LEVEL: INFO
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+frontend:
+  replicaCount: 2
+
+keycloak:
+  command: start
+  database:
+    url: jdbc:postgresql://CHANGE-ME.postgres.database.azure.com:5432/keycloak_db?sslmode=require
+  resources:
+    requests:
+      cpu: 200m
+      memory: 640Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi

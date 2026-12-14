@@ -1,0 +1,48 @@
+# Local (docker compose) routing. In Kubernetes the same routes are HTTPRoute resources.
+# /internal/* is intentionally not routed: it is reachable only on the internal network.
+http:
+  routers:
+    members:
+      rule: "PathPrefix(`/api/members`) || PathPrefix(`/api/expected-members`)"
+      service: member-service
+      entryPoints: [web]
+    events:
+      rule: "PathPrefix(`/api/events`) || PathPrefix(`/api/registrations`)"
+      service: event-service
+      entryPoints: [web]
+    products:
+      rule: "PathPrefix(`/api/products`) || PathPrefix(`/api/categories`)"
+      service: product-service
+      entryPoints: [web]
+    orders:
+      rule: "PathPrefix(`/api/orders`)"
+      service: order-service
+      entryPoints: [web]
+    keycloak:
+      rule: "PathPrefix(`/auth`)"
+      service: keycloak
+      entryPoints: [web]
+    frontend:
+      rule: "PathPrefix(`/`)"
+      service: frontend
+      entryPoints: [web]
+      priority: 1
+  services:
+    member-service:
+      loadBalancer:
+        servers: [{ url: "http://member-service:8000" }]
+    event-service:
+      loadBalancer:
+        servers: [{ url: "http://event-service:8000" }]
+    product-service:
+      loadBalancer:
+        servers: [{ url: "http://product-service:8000" }]
+    order-service:
+      loadBalancer:
+        servers: [{ url: "http://order-service:8000" }]
+    keycloak:
+      loadBalancer:
+        servers: [{ url: "http://keycloak:8080" }]
+    frontend:
+      loadBalancer:
+        servers: [{ url: "http://frontend:8080" }]

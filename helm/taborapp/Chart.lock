@@ -1,0 +1,21 @@
+dependencies:
+- name: taborapp-service
+  repository: file://../taborapp-service
+  version: 0.1.0
+- name: taborapp-service
+  repository: file://../taborapp-service
+  version: 0.1.0
+- name: taborapp-service
+  repository: file://../taborapp-service
+  version: 0.1.0
+- name: taborapp-service
+  repository: file://../taborapp-service
+  version: 0.1.0
+- name: taborapp-frontend
+  repository: file://../taborapp-frontend
+  version: 0.1.0
+- name: keycloak
+  repository: file://../keycloak
+  version: 0.1.0
+digest: sha256:4abad06ef144ea2c7baa06bb0dabca9c0ca43bb5051acdb8da9eff91a986a5b6
+generated: "2026-11-14T23:52:56.168444+01:00"

@@ -1,0 +1,14 @@
+# kind cluster for local testing of the Helm charts.
+# Host port 8080 -> NodePort 30080 of the Traefik Service (see helm/values/traefik-kind.yaml).
+# Port 8080 is used (not 80) so the cluster can run next to `docker compose up`.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    # Pinned on purpose: Kubernetes 1.35+ refuses to start on cgroup v1 hosts (Docker Desktop on an
+    # older WSL2 kernel). 1.34 runs on both cgroup v1 and v2.
+    image: kindest/node:v1.34.0
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+        protocol: TCP

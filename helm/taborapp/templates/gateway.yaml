@@ -1,0 +1,79 @@
+# Single entry point of the application: Traefik through the Kubernetes Gateway API.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: {{ .Values.global.gateway.name }}
+  labels:
+    app.kubernetes.io/part-of: taborapp
+  {{- if .Values.tls.enabled }}
+  annotations:
+    # cert-manager issues and renews the certificate referenced by the HTTPS listener.
+    cert-manager.io/issuer: letsencrypt
+  {{- end }}
+spec:
+  gatewayClassName: {{ .Values.gateway.className }}
+  listeners:
+    - name: web
+      protocol: HTTP
+      port: {{ .Values.gateway.httpPort }}
+      allowedRoutes:
+        namespaces:
+          from: Same
+    {{- if .Values.tls.enabled }}
+    - name: websecure
+      protocol: HTTPS
+      port: {{ .Values.gateway.httpsPort }}
+      hostname: {{ required "global.hostname is required when tls.enabled=true" .Values.global.hostname | quote }}
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: {{ .Values.tls.secretName }}
+      allowedRoutes:
+        namespaces:
+          from: Same
+    {{- end }}
+{{- if .Values.tls.enabled }}
+---
+# Let's Encrypt issuer; the HTTP-01 challenge is answered through the same Gateway.
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: letsencrypt
+  labels:
+    app.kubernetes.io/part-of: taborapp
+spec:
+  acme:
+    server: {{ .Values.tls.acmeServer }}
+    email: {{ required "tls.email is required when tls.enabled=true" .Values.tls.email | quote }}
+    privateKeySecretRef:
+      name: letsencrypt-account-key
+    solvers:
+      - http01:
+          gatewayHTTPRoute:
+            parentRefs:
+              - name: {{ .Values.global.gateway.name }}
+                namespace: {{ .Release.Namespace }}
+                kind: Gateway
+                sectionName: web
+---
+# Everything arriving over plain HTTP is redirected to HTTPS. The ACME challenge route created by
+# cert-manager matches an exact path, so it takes precedence over this catch-all.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: https-redirect
+  labels:
+    app.kubernetes.io/part-of: taborapp
+spec:
+  parentRefs:
+    - name: {{ .Values.global.gateway.name }}
+      sectionName: web
+  hostnames:
+    - {{ .Values.global.hostname | quote }}
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+{{- end }}

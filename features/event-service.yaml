@@ -1,0 +1,2 @@
+# Feature flags of event-service (re-read every 30 s, no restart needed).
+registrations_enabled: true

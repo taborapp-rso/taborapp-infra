@@ -1,0 +1,8 @@
+apiVersion: v2
+name: postgres-dev
+description: >-
+  Single PostgreSQL instance for LOCAL clusters (kind) with one database and one user per service.
+  In the cloud Azure Database for PostgreSQL is used instead.
+type: application
+version: 0.1.0
+appVersion: "17"

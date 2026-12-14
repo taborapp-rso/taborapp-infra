@@ -1,0 +1,6 @@
+apiVersion: v2
+name: taborapp-frontend
+description: TaborApp React frontend served by nginx (runtime configuration from environment variables)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

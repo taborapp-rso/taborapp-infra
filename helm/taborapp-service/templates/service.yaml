@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "svc.name" . }}
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "svc.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.port }}
+      targetPort: http
+---
+{{- if and .Values.routes.enabled .Values.routes.pathPrefixes }}
+# Only the public API prefixes are routed. /internal/* has no route, so it is reachable only in-cluster.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "svc.name" . }}
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.global.gateway.name }}
+      sectionName: {{ .Values.global.gateway.sectionName }}
+  {{- if .Values.global.hostname }}
+  hostnames:
+    - {{ .Values.global.hostname | quote }}
+  {{- end }}
+  rules:
+    - matches:
+        {{- range .Values.routes.pathPrefixes }}
+        - path:
+            type: PathPrefix
+            value: {{ . }}
+        {{- end }}
+      backendRefs:
+        - name: {{ include "svc.name" . }}
+          port: {{ .Values.port }}
+{{- end }}

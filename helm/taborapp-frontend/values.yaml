@@ -1,0 +1,31 @@
+global:
+  publicUrl: http://localhost:8080
+  hostname: ""
+  imageRegistry: ""
+  imageTag: dev
+  gateway:
+    name: taborapp-gateway
+    sectionName: web
+
+image:
+  repository: taborapp-frontend
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+port: 8080
+
+# Written into /config.js when the container starts - the same image serves dev and prod.
+keycloak:
+  realm: taborapp
+  clientId: taborapp-frontend
+# Empty = same origin as the frontend (requests go through the Gateway).
+apiBaseUrl: ""
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 64Mi

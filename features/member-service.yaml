@@ -1,0 +1,2 @@
+# Feature flags of member-service (re-read every 30 s, no restart needed).
+profile_registration_enabled: true

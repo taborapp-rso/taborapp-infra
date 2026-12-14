@@ -1,0 +1,45 @@
+# kube-prometheus-stack: Prometheus + Grafana for TaborApp (same values locally and in Azure).
+# No centralised logging and no Alertmanager - only metrics are in scope.
+alertmanager:
+  enabled: false
+
+# Control-plane components are not reachable on managed clusters (AKS) or in kind.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    # Pick up ServiceMonitors from every namespace (the application creates its own).
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 3d
+    scrapeInterval: 15s
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi
+      limits:
+        memory: 1Gi
+
+grafana:
+  # adminPassword is passed by the scripts from GRAFANA_ADMIN_PASSWORD.
+  defaultDashboardsTimezone: Europe/Ljubljana
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 384Mi

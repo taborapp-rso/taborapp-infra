@@ -1,0 +1,80 @@
+# Values of the generic microservice chart. The service name is the chart alias in the umbrella chart
+# (member-service, event-service, product-service, order-service).
+
+global:
+  # Public base URL of the application (scheme + host [+ port]), without a trailing slash.
+  publicUrl: http://localhost:8080
+  # Host name used in HTTPRoute resources; empty = match any host.
+  hostname: ""
+  # Registry prefix for all TaborApp images, e.g. "taborappacr.azurecr.io/". Empty for locally loaded images.
+  imageRegistry: ""
+  imageTag: dev
+  gateway:
+    name: taborapp-gateway
+    sectionName: web
+
+nameOverride: ""
+
+image:
+  repository: ""        # defaults to the service name
+  tag: ""               # defaults to global.imageTag
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+port: 8000
+
+# Non-secret configuration -> ConfigMap -> environment variables.
+config:
+  LOG_LEVEL: INFO
+  HTTP_TIMEOUT_MS: "500"
+  RETRY_ATTEMPTS: "3"
+  CB_FAIL_MAX: "5"
+  CB_RESET_SECONDS: "30"
+  FEATURES_RELOAD_SECONDS: "30"
+
+# Feature flags -> ConfigMap mounted as /config/features.yaml (re-read by the service, no restart).
+features: {}
+
+# Name of an existing Secret (created by scripts/create-secrets.sh) with DATABASE_URL and other secrets.
+# Defaults to "<service name>-secrets".
+existingSecret: ""
+
+migrations:
+  enabled: true
+  seedData: false
+
+# Paths exposed through the Gateway. /internal/* is never listed here.
+routes:
+  enabled: true
+  pathPrefixes: []
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+probes:
+  startup:
+    periodSeconds: 2
+    failureThreshold: 30
+  readiness:
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 2
+  liveness:
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+serviceMonitor:
+  enabled: true
+  interval: 15s
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70

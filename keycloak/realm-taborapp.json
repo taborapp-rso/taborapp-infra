@@ -1,0 +1,140 @@
+{
+  "realm": "taborapp",
+  "enabled": true,
+  "displayName": "TaborApp – Rod bistre Savinje",
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": true,
+  "verifyEmail": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 3600,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["sl", "en"],
+  "defaultLocale": "sl",
+  "roles": {
+    "realm": [
+      { "name": "clan", "description": "Potrjen član rodu" },
+      { "name": "admin", "description": "Administrator rodu" },
+      { "name": "service", "description": "Storitveni račun mikrostoritve (klici /internal)" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "taborapp-frontend",
+      "name": "TaborApp spletni vmesnik",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "${KC_FRONTEND_URL}",
+      "baseUrl": "/",
+      "redirectUris": ["${KC_FRONTEND_URL}/*", "http://localhost:5173/*"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "protocolMappers": [
+        {
+          "name": "taborapp-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "taborapp-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "member-service-admin",
+      "name": "Member Service – dodeljevanje vlog",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KC_MEMBER_ADMIN_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true
+    },
+    {
+      "clientId": "event-service",
+      "name": "Event Service – naknadno preverjanje prijav",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KC_EVENT_SERVICE_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "taborapp-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "taborapp-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-4000-a000-000000000001",
+      "username": "admin@taborapp.test",
+      "email": "admin@taborapp.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Ada",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "${KC_TEST_USER_PASSWORD}", "temporary": false }],
+      "realmRoles": ["default-roles-taborapp", "admin"]
+    },
+    {
+      "id": "00000000-0000-4000-a000-000000000002",
+      "username": "clan@taborapp.test",
+      "email": "clan@taborapp.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Clan",
+      "lastName": "Testni",
+      "credentials": [{ "type": "password", "value": "${KC_TEST_USER_PASSWORD}", "temporary": false }],
+      "realmRoles": ["default-roles-taborapp", "clan"]
+    },
+    {
+      "id": "00000000-0000-4000-a000-000000000003",
+      "username": "novi@taborapp.test",
+      "email": "novi@taborapp.test",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Novi",
+      "lastName": "Testni",
+      "credentials": [{ "type": "password", "value": "${KC_TEST_USER_PASSWORD}", "temporary": false }],
+      "realmRoles": ["default-roles-taborapp"]
+    },
+    {
+      "username": "service-account-member-service-admin",
+      "enabled": true,
+      "serviceAccountClientId": "member-service-admin",
+      "clientRoles": { "realm-management": ["manage-users", "view-users"] }
+    },
+    {
+      "username": "service-account-event-service",
+      "enabled": true,
+      "serviceAccountClientId": "event-service",
+      "realmRoles": ["service"]
+    }
+  ]
+}

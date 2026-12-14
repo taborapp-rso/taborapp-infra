@@ -1,0 +1,19 @@
+# secrets - never commit
+.env
+.env.*
+!.env.example
+secrets.env
+secrets.*.env
+!secrets.example.env
+*.secret.*
+
+# Helm build output
+helm/taborapp/charts/
+
+# misc
+node_modules/
+.venv/
+__pycache__/
+*.log
+.DS_Store
+azure.env

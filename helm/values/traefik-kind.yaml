@@ -1,0 +1,20 @@
+# Traefik for the local kind cluster: Gateway API provider only, exposed through a NodePort.
+providers:
+  kubernetesGateway:
+    enabled: true
+  kubernetesIngress:
+    enabled: false
+# The Gateway itself belongs to the application chart (helm/taborapp/templates/gateway.yaml).
+gateway:
+  enabled: false
+gatewayClass:
+  enabled: true
+  name: traefik
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    nodePort: 30080
+  websecure:
+    nodePort: 30443

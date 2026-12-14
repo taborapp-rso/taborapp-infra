@@ -1,0 +1,62 @@
+# Defaults shared by all environments. Environment differences are in values-dev.yaml / values-prod.yaml.
+# Secrets are NOT here: scripts/create-secrets.sh creates them from local environment variables.
+
+global:
+  # Public base URL (scheme + host [+ port]) - used for the token issuer, Keycloak and the frontend.
+  publicUrl: http://localhost:8080
+  # Host name for HTTPRoutes and the TLS certificate; empty = any host (local cluster).
+  hostname: ""
+  imageRegistry: ""
+  imageTag: dev
+  gateway:
+    name: taborapp-gateway
+    # Listener the application routes attach to: "web" (HTTP) or "websecure" (HTTPS).
+    sectionName: web
+
+gateway:
+  className: traefik
+  # Must equal the Traefik entry point ports inside the Traefik pod (chart defaults).
+  httpPort: 8000
+  httpsPort: 8443
+
+tls:
+  enabled: false
+  # Contact e-mail for Let's Encrypt.
+  email: ""
+  acmeServer: https://acme-v02.api.letsencrypt.org/directory
+  secretName: taborapp-tls
+
+member-service:
+  routes:
+    pathPrefixes: [/api/members, /api/expected-members]
+  config:
+    # Calls to the Keycloak Admin API are slower than service-to-service calls.
+    HTTP_TIMEOUT_MS: "3000"
+    KEYCLOAK_ADMIN_CLIENT_ID: member-service-admin
+  features:
+    profile_registration_enabled: true
+
+event-service:
+  routes:
+    pathPrefixes: [/api/events, /api/registrations]
+  config:
+    SERVICE_CLIENT_ID: event-service
+    REVERIFY_INTERVAL_SECONDS: "60"
+  features:
+    registrations_enabled: true
+
+product-service:
+  routes:
+    pathPrefixes: [/api/products, /api/categories]
+  features:
+    zts_shop_enabled: true
+
+order-service:
+  routes:
+    pathPrefixes: [/api/orders]
+  features:
+    ordering_enabled: true
+
+frontend: {}
+
+keycloak: {}

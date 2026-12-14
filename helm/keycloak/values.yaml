@@ -1,0 +1,33 @@
+global:
+  publicUrl: http://localhost:8080
+  hostname: ""
+  gateway:
+    name: taborapp-gateway
+    sectionName: web
+
+image:
+  repository: quay.io/keycloak/keycloak
+  tag: "26.4"
+  pullPolicy: IfNotPresent
+
+# "start-dev" for local clusters, "start" (production mode) in the cloud.
+command: start-dev
+
+database:
+  # JDBC URL of Keycloak's own database, e.g. jdbc:postgresql://host:5432/keycloak_db?sslmode=require
+  url: jdbc:postgresql://postgres:5432/keycloak_db
+  username: keycloak_user
+
+# Secret created by scripts/create-secrets.sh. Keys: KC_DB_PASSWORD, KC_BOOTSTRAP_ADMIN_PASSWORD,
+# KC_MEMBER_ADMIN_CLIENT_SECRET, KC_EVENT_SERVICE_CLIENT_SECRET, KC_TEST_USER_PASSWORD.
+existingSecret: keycloak-secrets
+# ConfigMap created by scripts/create-secrets.sh from keycloak/realm-taborapp.json.
+realmConfigMap: keycloak-realm
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 640Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi

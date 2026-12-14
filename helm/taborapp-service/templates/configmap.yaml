@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "svc.name" . }}-config
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+data:
+  {{- include "svc.commonEnv" . | nindent 2 }}
+  {{- range $key, $value := .Values.config }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+---
+# Feature flags. The file is mounted as a directory (no subPath), so kubelet updates it in the running
+# pod and the service re-reads it every FEATURES_RELOAD_SECONDS - no rebuild, no restart.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "svc.name" . }}-features
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+data:
+  features.yaml: |
+    {{- if .Values.features }}
+    {{- toYaml .Values.features | nindent 4 }}
+    {{- else }}
+    {}
+    {{- end }}

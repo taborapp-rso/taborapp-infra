@@ -1,0 +1,74 @@
+# Development environment: local kind cluster, http://localhost:8080, PostgreSQL in the cluster.
+#   helm upgrade --install taborapp helm/taborapp -n taborapp-dev -f helm/taborapp/values-dev.yaml
+
+global:
+  publicUrl: http://localhost:8080
+  hostname: ""
+  imageRegistry: ""        # images are loaded into kind with `kind load docker-image`
+  imageTag: dev
+  gateway:
+    sectionName: web        # plain HTTP locally
+
+tls:
+  enabled: false
+
+# One replica, small resources, verbose logs, demo data.
+x-dev-service: &dev-service
+  replicaCount: 1
+  migrations:
+    seedData: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 96Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+member-service:
+  <<: *dev-service
+  config:
+    LOG_LEVEL: DEBUG
+
+event-service:
+  <<: *dev-service
+  # Tuned after the load test (taborapp-docs/metrike.md): with 1 replica and a 500m limit the pod was
+  # CPU-throttled in 95 % of periods at ~105 req/s; memory stayed at ~83 MiB.
+  replicaCount: 2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 96Mi
+    limits:
+      cpu: "1"
+      memory: 256Mi
+  config:
+    LOG_LEVEL: DEBUG
+    REVERIFY_INTERVAL_SECONDS: "30"
+  features:
+    registrations_enabled: true
+
+product-service:
+  <<: *dev-service
+  config:
+    LOG_LEVEL: DEBUG
+  features:
+    zts_shop_enabled: true
+
+order-service:
+  <<: *dev-service
+  config:
+    LOG_LEVEL: DEBUG
+
+keycloak:
+  command: start-dev
+  database:
+    # Database URLs of the services are in Secrets (create-secrets.sh); host "postgres" = postgres-dev chart.
+    url: jdbc:postgresql://postgres:5432/keycloak_db
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi

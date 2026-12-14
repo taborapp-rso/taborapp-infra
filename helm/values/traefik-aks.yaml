@@ -1,0 +1,22 @@
+# Traefik on AKS: Gateway API provider, public Azure Load Balancer with the static IP created by
+# scripts/azure-setup.sh (the script adds the annotation service.beta.kubernetes.io/azure-pip-name).
+providers:
+  kubernetesGateway:
+    enabled: true
+  kubernetesIngress:
+    enabled: false
+# The Gateway itself belongs to the application chart (helm/taborapp/templates/gateway.yaml).
+gateway:
+  enabled: false
+gatewayClass:
+  enabled: true
+  name: traefik
+service:
+  spec:
+    type: LoadBalancer
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
